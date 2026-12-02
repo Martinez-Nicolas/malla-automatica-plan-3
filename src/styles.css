@@ -79,6 +79,15 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .workspace { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr); }
 .map-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 18px 32px; background: white; border-bottom: 1px solid var(--platino); }
 .map-toolbar h2 { font-size: 1.15rem; margin: 0; letter-spacing: -.025em; }
+.map-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.approval-simulator { width: min(540px, 92vw); max-height: 82dvh; padding: 24px; border: 1px solid var(--platino); border-radius: 14px; color: var(--morado); }
+.approval-simulator::backdrop { background: rgb(47 37 74 / 50%); }
+.approval-simulator header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.approval-simulator h2 { margin: 0; }
+.approval-simulator fieldset { border: 1px solid var(--platino); border-radius: 8px; }
+.approval-simulator label { display: flex; align-items: center; gap: 8px; padding: 6px; cursor: pointer; }
+.approval-simulator input { accent-color: var(--purpura); }
+.approval-simulator li { padding-block: 3px; }
 .map-toolbar p { margin: 4px 0 0; font-size: .84rem; }
 .availability-toggle { display: inline-flex; align-items: center; gap: 12px; min-height: 42px; padding: 7px 14px; border: 1px solid var(--purpura); border-radius: 9px; background: white; color: var(--morado); font-weight: 650; }
 .availability-toggle strong { border-radius: 20px; padding: 2px 9px; background: var(--platino); color: var(--morado); }

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { Mention } from './domain/entities/Course'
-import { evaluateEligibility, getProgressStatus } from './domain/rules/eligibility'
+import { getProgressStatus } from './domain/rules/eligibility'
+import { availableCourseIds } from './application/simulateApprovals'
+import { ApprovalSimulator } from './presentation/components/ApprovalSimulator'
 import { courses, coursesById } from './infrastructure/curriculum/courses'
 import { CourseDetails } from './presentation/components/CourseDetails'
 import { CurriculumMap } from './presentation/curriculum-map/CurriculumMap'
@@ -9,6 +11,7 @@ import { useAcademicPlan } from './presentation/hooks/useAcademicPlan'
 export default function App() {
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
   const [highlightAvailable, setHighlightAvailable] = useState(false)
+  const [simulating, setSimulating] = useState(false)
   const {
     plan,
     loading,
@@ -21,11 +24,7 @@ export default function App() {
     redo,
   } = useAcademicPlan()
 
-  const available = useMemo(() => new Set(courses.filter(course =>
-    plan && getProgressStatus(course.id, plan) === 'pending' &&
-    (!course.mention || !plan.selectedMention || course.mention === plan.selectedMention) &&
-    evaluateEligibility(course, courses, plan).eligible
-  ).map(course => course.id)), [plan])
+  const available = useMemo(() => plan ? availableCourseIds(courses, plan) : new Set<string>(), [plan])
 
   const stats = useMemo(() => {
     if (!plan) return { approved: 0, inProgress: 0, pending: courses.length, credits: 0 }
@@ -89,11 +88,17 @@ export default function App() {
 
       <div className="map-toolbar">
         <div><h2>Plan de estudios</h2><p>Selecciona un ramo para explorar sus requisitos.</p></div>
+        <div className="map-actions">
+        <button className="availability-toggle" onClick={() => setSimulating(true)}>Simular aprobaciones</button>
         <button className="availability-toggle" aria-pressed={highlightAvailable}
           onClick={() => setHighlightAvailable(!highlightAvailable)}>
           Ver ramos disponibles <strong>{available.size}</strong>
         </button>
+        </div>
       </div>
+      {simulating && <ApprovalSimulator courses={courses} plan={plan}
+        initialCourseId={selectedCourseId && plan.progress[selectedCourseId]?.status === 'in-progress' ? selectedCourseId : null}
+        onClose={() => setSimulating(false)} />}
       {highlightAvailable && available.size === 0 && <p className="empty-filter" role="status">No hay ramos pendientes disponibles con tu avance actual.</p>}
       <section className={`workspace ${selectedCourse ? 'with-details' : ''}`}>
         <CurriculumMap
