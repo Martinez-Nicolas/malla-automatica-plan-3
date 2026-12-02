@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Mention } from './domain/entities/Course'
-import { getProgressStatus } from './domain/rules/eligibility'
+import { evaluateEligibility, getProgressStatus } from './domain/rules/eligibility'
 import { courses, coursesById } from './infrastructure/curriculum/courses'
 import { CourseDetails } from './presentation/components/CourseDetails'
 import { CurriculumMap } from './presentation/curriculum-map/CurriculumMap'
@@ -8,6 +8,7 @@ import { useAcademicPlan } from './presentation/hooks/useAcademicPlan'
 
 export default function App() {
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
+  const [highlightAvailable, setHighlightAvailable] = useState(false)
   const {
     plan,
     loading,
@@ -19,6 +20,12 @@ export default function App() {
     undo,
     redo,
   } = useAcademicPlan()
+
+  const available = useMemo(() => new Set(courses.filter(course =>
+    plan && getProgressStatus(course.id, plan) === 'pending' &&
+    (!course.mention || !plan.selectedMention || course.mention === plan.selectedMention) &&
+    evaluateEligibility(course, courses, plan).eligible
+  ).map(course => course.id)), [plan])
 
   const stats = useMemo(() => {
     if (!plan) return { approved: 0, inProgress: 0, pending: courses.length, credits: 0 }
@@ -50,8 +57,7 @@ export default function App() {
       <header className="app-header">
         <div>
           <span className="eyebrow">Ingeniería Civil en Informática · Plan 3</span>
-          <h1>Mi malla</h1>
-          <p>Explora requisitos, registra tu avance y planifica los próximos semestres.</p>
+          <h1>Mi malla curricular</h1>
         </div>
         <div className="header-actions">
           <label>
@@ -79,13 +85,22 @@ export default function App() {
         <div><strong>{stats.inProgress}</strong><span>Cursando</span></div>
         <div><strong>{stats.pending}</strong><span>Pendientes</span></div>
         <div><strong>{stats.credits}</strong><span>Créditos aprobados</span></div>
-        <p>Toca un ramo para ver su cadena completa. Arrastra para recorrer la malla.</p>
       </section>
 
+      <div className="map-toolbar">
+        <div><h2>Plan de estudios</h2><p>Selecciona un ramo para explorar sus requisitos.</p></div>
+        <button className="availability-toggle" aria-pressed={highlightAvailable}
+          onClick={() => setHighlightAvailable(!highlightAvailable)}>
+          Ver ramos disponibles <strong>{available.size}</strong>
+        </button>
+      </div>
+      {highlightAvailable && available.size === 0 && <p className="empty-filter" role="status">No hay ramos pendientes disponibles con tu avance actual.</p>}
       <section className={`workspace ${selectedCourse ? 'with-details' : ''}`}>
         <CurriculumMap
           courses={courses}
           plan={plan}
+          available={available}
+          highlightAvailable={highlightAvailable}
           selectedCourseId={selectedCourseId}
           onSelectCourse={setSelectedCourseId}
         />

@@ -11,7 +11,7 @@ import {
 import '@xyflow/react/dist/style.css'
 import type { AcademicPlan } from '../../domain/entities/AcademicPlan'
 import type { Course } from '../../domain/entities/Course'
-import { evaluateEligibility, getProgressStatus } from '../../domain/rules/eligibility'
+import { getProgressStatus } from '../../domain/rules/eligibility'
 import { getAllDependentIds, getAllPrerequisiteIds } from '../../domain/rules/curriculumGraph'
 import {
   CurriculumNode,
@@ -25,6 +25,8 @@ const rowHeight = 126
 const overview = { padding: 0.08, minZoom: 0.08, maxZoom: 0.72 }
 
 interface CurriculumMapProps {
+  available: Set<string>
+  highlightAvailable: boolean
   courses: Course[]
   plan: AcademicPlan
   selectedCourseId: string | null
@@ -32,6 +34,8 @@ interface CurriculumMapProps {
 }
 
 export function CurriculumMap({
+  available,
+  highlightAvailable,
   courses,
   plan,
   selectedCourseId,
@@ -91,7 +95,7 @@ export function CurriculumMap({
           course,
           status: getProgressStatus(course.id, plan),
           relation,
-          eligible: evaluateEligibility(course, courses, plan).eligible,
+          eligible: available.has(course.id),
           plannedSemester: progress?.plannedSemester ?? null,
           exceptionAuthorized: progress?.exceptionAuthorized ?? false,
         },
@@ -99,7 +103,7 @@ export function CurriculumMap({
     })
 
     return [...semesterNodes, ...courseNodes]
-  }, [courses, dependents, plan, prerequisites, selectedCourseId])
+  }, [available, courses, dependents, plan, prerequisites, selectedCourseId])
 
   const edges = useMemo<Edge[]>(() => {
     if (!selectedCourseId) return []
@@ -124,7 +128,7 @@ export function CurriculumMap({
   }
 
   return (
-    <div className="curriculum-canvas">
+    <div className={`curriculum-canvas ${highlightAvailable ? 'highlight-available' : ''}`}>
       <ReactFlow<CurriculumFlowNode, Edge>
         nodes={nodes}
         edges={edges}

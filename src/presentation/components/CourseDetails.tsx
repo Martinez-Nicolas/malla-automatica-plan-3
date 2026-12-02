@@ -26,6 +26,10 @@ export function CourseDetails({ course, courses, plan, onClose, onUpdate }: Cour
   const courseMap = new Map(courses.map((item) => [item.id, item]))
   const allPrerequisites = [...getAllPrerequisiteIds(course.id, courses)]
   const allDependents = [...getAllDependentIds(course.id, courses)]
+  const missingDirect = course.prerequisites.filter(id => eligibility.missingCourseIds.includes(id))
+  const lineage = courses.filter(item => allPrerequisites.includes(item.id))
+    .sort((a, b) => a.semester - b.semester)
+  const linear = [course, ...lineage].every(item => item.prerequisites.length <= 1)
 
   const changeStatus = (nextStatus: CourseStatus) => {
     if (nextStatus === 'in-progress' && !eligibility.eligible) return
@@ -66,12 +70,17 @@ export function CourseDetails({ course, courses, plan, onClose, onUpdate }: Cour
       {!eligibility.eligible && (
         <section className="blocked-panel">
           <strong>No puedes cursar este ramo todavía.</strong>
-          <p>Te falta aprobar:</p>
+          {missingDirect.length > 0 && (
+            <p>Te falta aprobar {missingDirect.map(id => courseMap.get(id)?.name).join(' y ')}.</p>
+          )}
+          <details open={missingDirect.length === 0}>
+          <summary>Requisitos pendientes ({eligibility.missingCourseIds.length})</summary>
           <ul>
             {eligibility.missingCourseIds.map((id) => (
               <li key={id}>{courseMap.get(id)?.name ?? id}</li>
             ))}
           </ul>
+          </details>
           <button className="warning-button" onClick={authorizeAndStart}>
             Autorizar excepción y cursar
           </button>
@@ -102,6 +111,7 @@ export function CourseDetails({ course, courses, plan, onClose, onUpdate }: Cour
 
       <section className="relation-summary">
         <h3>Cadena académica</h3>
+        {linear && lineage.length > 0 && <p className="course-route">{[...lineage, course].map(item => item.name).join(' → ')}</p>}
         <p><strong>{allPrerequisites.length}</strong> requisitos anteriores</p>
         <p><strong>{allDependents.length}</strong> ramos posteriores</p>
         {course.globalRequirement && (
