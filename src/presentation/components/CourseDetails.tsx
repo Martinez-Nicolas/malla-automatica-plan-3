@@ -57,7 +57,8 @@ export function CourseDetails({ course, courses, plan, onClose, onUpdate }: Cour
           {(['pending', 'in-progress', 'approved'] as CourseStatus[]).map((option) => (
             <button
               key={option}
-              className={status === option ? 'active' : ''}
+              className={`status-${option}${status === option ? ' active' : ''}`}
+              aria-pressed={status === option}
               onClick={() => changeStatus(option)}
               disabled={option === 'in-progress' && !eligibility.eligible}
             >

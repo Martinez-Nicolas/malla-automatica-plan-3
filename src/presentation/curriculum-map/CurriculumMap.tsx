@@ -117,8 +117,8 @@ export function CurriculumMap({
           target: course.id,
           type: 'smoothstep',
           animated: course.id === selectedCourseId || prerequisiteId === selectedCourseId,
-          markerEnd: { type: MarkerType.ArrowClosed, color: '#6B7B1B' },
-          style: { stroke: 'var(--aguacate)', strokeWidth: 2 },
+          markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--rojizo)' },
+          style: { stroke: 'var(--rojizo)', strokeWidth: 2 },
         })),
     )
   }, [courses, related, selectedCourseId])
@@ -146,7 +146,7 @@ export function CurriculumMap({
         selectionOnDrag={false}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="var(--pistacho)" gap={24} size={1} />
+        <Background color="var(--platino)" gap={24} size={1} />
         <Controls showInteractive={false} fitViewOptions={overview} />
       </ReactFlow>
     </div>

@@ -81,9 +81,9 @@ export default function App() {
       {storageError && <div className="storage-alert">{storageError}</div>}
 
       <section className="summary-bar" aria-label="Resumen del avance">
-        <div><strong>{stats.approved}</strong><span>Aprobados</span></div>
-        <div><strong>{stats.inProgress}</strong><span>Cursando</span></div>
-        <div><strong>{stats.pending}</strong><span>Pendientes</span></div>
+        <div className="status-approved"><strong>{stats.approved}</strong><span>Aprobados</span></div>
+        <div className="status-in-progress"><strong>{stats.inProgress}</strong><span>Cursando</span></div>
+        <div className="status-pending"><strong>{stats.pending}</strong><span>Pendientes</span></div>
         <div><strong>{stats.credits}</strong><span>Créditos aprobados</span></div>
       </section>
 
