@@ -112,8 +112,13 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .highlight-available .course-node:has(.available-badge) { opacity: 1; border-left: 5px solid var(--purpura); background: white; }
 .highlight-available .course-node.relation-selected { opacity: 1; }
 :focus-visible { outline: 3px solid var(--purpura); outline-offset: 3px; }
-.curriculum-canvas { min-height: 0; background: var(--tint); }
-.curriculum-canvas .react-flow { color-scheme: light; --xy-background-color: var(--tint); }
+.curriculum-canvas {
+  --canvas-surface: #bfd2df;
+  --canvas-dots: #9eb6c6;
+  min-height: 0;
+  background: var(--canvas-surface);
+}
+.curriculum-canvas .react-flow { color-scheme: light; --xy-background-color: var(--canvas-surface); }
 @media (min-width: 901px) and (min-height: 600px) {
   .app-shell { height: 100dvh; min-height: 0; }
   .workspace { grid-template-rows: minmax(0, 1fr); }

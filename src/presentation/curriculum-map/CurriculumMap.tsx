@@ -146,7 +146,7 @@ export function CurriculumMap({
         selectionOnDrag={false}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="var(--platino)" gap={24} size={1} />
+        <Background color="var(--canvas-dots)" gap={24} size={1} />
         <Controls showInteractive={false} fitViewOptions={overview} />
       </ReactFlow>
     </div>
