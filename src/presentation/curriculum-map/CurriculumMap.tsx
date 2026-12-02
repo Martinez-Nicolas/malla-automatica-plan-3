@@ -22,6 +22,7 @@ import {
 const nodeTypes: NodeTypes = { curriculum: CurriculumNode }
 const columnWidth = 252
 const rowHeight = 126
+const overview = { padding: 0.08, minZoom: 0.08, maxZoom: 0.72 }
 
 interface CurriculumMapProps {
   courses: Course[]
@@ -112,8 +113,8 @@ export function CurriculumMap({
           target: course.id,
           type: 'smoothstep',
           animated: course.id === selectedCourseId || prerequisiteId === selectedCourseId,
-          markerEnd: { type: MarkerType.ArrowClosed, color: '#d58b00' },
-          style: { stroke: '#d58b00', strokeWidth: 2 },
+          markerEnd: { type: MarkerType.ArrowClosed, color: '#6B7B1B' },
+          style: { stroke: 'var(--aguacate)', strokeWidth: 2 },
         })),
     )
   }, [courses, related, selectedCourseId])
@@ -133,15 +134,16 @@ export function CurriculumMap({
         nodesConnectable={false}
         elementsSelectable
         fitView
-        fitViewOptions={{ padding: 0.08, maxZoom: 0.72 }}
-        minZoom={0.3}
+        fitViewOptions={overview}
+        zoomOnDoubleClick={false}
+        minZoom={overview.minZoom}
         maxZoom={1.35}
         panOnScroll
         selectionOnDrag={false}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="#d9e2e8" gap={24} size={1} />
-        <Controls showInteractive={false} />
+        <Background color="var(--pistacho)" gap={24} size={1} />
+        <Controls showInteractive={false} fitViewOptions={overview} />
       </ReactFlow>
     </div>
   )
