@@ -3,6 +3,7 @@ import type { Mention } from './domain/entities/Course'
 import { getProgressStatus } from './domain/rules/eligibility'
 import { availableCourseIds } from './application/simulateApprovals'
 import { ApprovalSimulator } from './presentation/components/ApprovalSimulator'
+import { SemesterPlanner } from './presentation/components/SemesterPlanner'
 import { courses, coursesById } from './infrastructure/curriculum/courses'
 import { CourseDetails } from './presentation/components/CourseDetails'
 import { CurriculumMap } from './presentation/curriculum-map/CurriculumMap'
@@ -12,6 +13,7 @@ export default function App() {
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
   const [highlightAvailable, setHighlightAvailable] = useState(false)
   const [simulating, setSimulating] = useState(false)
+  const [planning, setPlanning] = useState(false)
   const {
     plan,
     loading,
@@ -87,19 +89,25 @@ export default function App() {
       </section>
 
       <div className="map-toolbar">
-        <div><h2>Plan de estudios</h2><p>Selecciona un ramo para explorar sus requisitos.</p></div>
+        <div><h2>{planning ? 'Planificación por semestre' : 'Plan de estudios'}</h2>
+          <p>{planning ? 'Organiza tus ramos y revisa qué debes aprobar antes.' : 'Selecciona un ramo para explorar sus requisitos.'}</p>
+        </div>
         <div className="map-actions">
+        <button className="availability-toggle" onClick={() => setPlanning(!planning)}>
+          {planning ? 'Volver a la malla' : 'Planificar por semestre'}
+        </button>
         <button className="availability-toggle" onClick={() => setSimulating(true)}>Simular aprobaciones</button>
-        <button className="availability-toggle" aria-pressed={highlightAvailable}
+        {!planning && <button className="availability-toggle" aria-pressed={highlightAvailable}
           onClick={() => setHighlightAvailable(!highlightAvailable)}>
           Ver ramos disponibles <strong>{available.size}</strong>
-        </button>
+        </button>}
         </div>
       </div>
       {simulating && <ApprovalSimulator courses={courses} plan={plan}
         initialCourseId={selectedCourseId && plan.progress[selectedCourseId]?.status === 'in-progress' ? selectedCourseId : null}
         onClose={() => setSimulating(false)} />}
-      {highlightAvailable && available.size === 0 && <p className="empty-filter" role="status">No hay ramos pendientes disponibles con tu avance actual.</p>}
+      {!planning && highlightAvailable && available.size === 0 && <p className="empty-filter" role="status">No hay ramos pendientes disponibles con tu avance actual.</p>}
+      {planning ? <SemesterPlanner courses={courses} plan={plan} onSchedule={(id, plannedSemester) => updateProgress(id, { plannedSemester })} /> :
       <section className={`workspace ${selectedCourse ? 'with-details' : ''}`}>
         <CurriculumMap
           courses={courses}
@@ -118,7 +126,7 @@ export default function App() {
             onUpdate={updateProgress}
           />
         )}
-      </section>
+      </section>}
     </main>
   )
 }
