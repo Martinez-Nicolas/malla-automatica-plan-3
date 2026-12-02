@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --celadon: #CAE2B6;
   --pistacho: #96C073;
   --musgo: #6F9C4C;
@@ -87,9 +88,17 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .highlight-available .course-node:has(.available-badge) { opacity: 1; border-left: 5px solid var(--musgo); background: white; }
 .highlight-available .course-node.relation-selected { opacity: 1; }
 :focus-visible { outline: 3px solid var(--musgo); outline-offset: 3px; }
-.workspace.with-details { align-content: start; }
-.with-details .curriculum-canvas { height: 55vh; min-height: 300px; }
-.curriculum-canvas { min-height: 680px; height: calc(100vh - 188px); background: var(--tint); }
+.curriculum-canvas { min-height: 0; background: var(--tint); }
+.curriculum-canvas .react-flow { color-scheme: light; --xy-background-color: var(--tint); }
+@media (min-width: 901px) and (min-height: 600px) {
+  .app-shell { height: 100dvh; min-height: 0; }
+  .workspace { grid-template-rows: minmax(0, 1fr); }
+  .workspace.with-details { grid-template-rows: minmax(0, 1fr) auto; }
+  .course-details { max-height: 38dvh; overflow-y: auto; }
+}
+@media (max-width: 900px), (max-height: 599px) {
+  .curriculum-canvas { height: 60dvh; min-height: 280px; }
+}
 
 .semester-node {
   width: 218px;
@@ -170,7 +179,6 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   .summary-bar { overflow-x: auto; padding: 10px 20px; }
   .summary-bar p { display: none; }
   .workspace.with-details { grid-template-columns: 1fr; }
-  .curriculum-canvas { height: calc(100vh - 265px); min-height: 560px; }
   .course-details { padding: 16px; }
 }
 @media (max-width: 560px) {
