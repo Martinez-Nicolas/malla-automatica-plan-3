@@ -29,8 +29,8 @@ interface CurriculumMapProps {
   highlightAvailable: boolean
   courses: Course[]
   plan: AcademicPlan
-  selectedCourseId: string | null
-  onSelectCourse: (courseId: string) => void
+  selection: string[]
+  onSelectCourse: (courseId: string, shift: boolean) => void
 }
 
 export function CurriculumMap({
@@ -38,20 +38,20 @@ export function CurriculumMap({
   highlightAvailable,
   courses,
   plan,
-  selectedCourseId,
+  selection,
   onSelectCourse,
 }: CurriculumMapProps) {
   const prerequisites = useMemo(
-    () => (selectedCourseId ? getAllPrerequisiteIds(selectedCourseId, courses) : new Set<string>()),
-    [courses, selectedCourseId],
+    () => new Set(selection.flatMap(id => [...getAllPrerequisiteIds(id, courses)])),
+    [courses, selection],
   )
   const dependents = useMemo(
-    () => (selectedCourseId ? getAllDependentIds(selectedCourseId, courses) : new Set<string>()),
-    [courses, selectedCourseId],
+    () => new Set(selection.flatMap(id => [...getAllDependentIds(id, courses)])),
+    [courses, selection],
   )
   const related = useMemo(
-    () => new Set([...(selectedCourseId ? [selectedCourseId] : []), ...prerequisites, ...dependents]),
-    [dependents, prerequisites, selectedCourseId],
+    () => new Set([...selection, ...prerequisites, ...dependents]),
+    [dependents, prerequisites, selection],
   )
 
   const nodes = useMemo<CurriculumFlowNode[]>(() => {
@@ -77,8 +77,8 @@ export function CurriculumMap({
       const semesterCourses = courses.filter((item) => item.semester === course.semester)
       const row = semesterCourses.findIndex((item) => item.id === course.id)
       let relation: CourseRelation = 'none'
-      if (selectedCourseId) {
-        if (course.id === selectedCourseId) relation = 'selected'
+      if (selection.length) {
+        if (selection.includes(course.id)) relation = 'selected'
         else if (prerequisites.has(course.id)) relation = 'prerequisite'
         else if (dependents.has(course.id)) relation = 'dependent'
         else relation = 'unrelated'
@@ -103,10 +103,10 @@ export function CurriculumMap({
     })
 
     return [...semesterNodes, ...courseNodes]
-  }, [available, courses, dependents, plan, prerequisites, selectedCourseId])
+  }, [available, courses, dependents, plan, prerequisites, selection])
 
   const edges = useMemo<Edge[]>(() => {
-    if (!selectedCourseId) return []
+    if (!selection.length) return []
 
     return courses.flatMap((course) =>
       course.prerequisites
@@ -116,15 +116,15 @@ export function CurriculumMap({
           source: prerequisiteId,
           target: course.id,
           type: 'smoothstep',
-          animated: course.id === selectedCourseId || prerequisiteId === selectedCourseId,
+          animated: selection.includes(course.id) || selection.includes(prerequisiteId),
           markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--rojizo)' },
           style: { stroke: 'var(--rojizo)', strokeWidth: 2 },
         })),
     )
-  }, [courses, related, selectedCourseId])
+  }, [courses, related, selection])
 
-  const handleNodeClick: NodeMouseHandler<CurriculumFlowNode> = (_, node) => {
-    if (node.data.kind === 'course') onSelectCourse(node.data.course.id)
+  const handleNodeClick: NodeMouseHandler<CurriculumFlowNode> = (event, node) => {
+    if (node.data.kind === 'course') onSelectCourse(node.data.course.id, event.shiftKey)
   }
 
   return (
@@ -137,7 +137,8 @@ export function CurriculumMap({
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable
-        fitView
+        fitView={!window.matchMedia('(max-width: 600px)').matches}
+        defaultViewport={{ x: 16, y: 16, zoom: 0.95 }}
         fitViewOptions={overview}
         zoomOnDoubleClick={false}
         minZoom={overview.minZoom}

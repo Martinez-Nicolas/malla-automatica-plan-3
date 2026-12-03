@@ -112,6 +112,7 @@ export function CourseDetails({ course, courses, plan, onClose, onUpdate }: Cour
 
       <section className="relation-summary">
         <h3>Cadena académica</h3>
+        {course.mention && <p className="global-rule">La regla de elección de menciones del Plan 3 está pendiente de confirmación con la carrera.</p>}
         {linear && lineage.length > 0 && <p className="course-route">{[...lineage, course].map(item => item.name).join(' → ')}</p>}
         <p><strong>{allPrerequisites.length}</strong> requisitos anteriores</p>
         <p><strong>{allDependents.length}</strong> ramos posteriores</p>

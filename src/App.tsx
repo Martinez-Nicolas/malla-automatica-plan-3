@@ -1,4 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { cloud } from './infrastructure/cloud/cloudPlan'
+import { useAccountPlan } from './presentation/hooks/useAccountPlan'
+import { Account } from './presentation/components/Account'
 import type { Mention } from './domain/entities/Course'
 import { getProgressStatus } from './domain/rules/eligibility'
 import { availableCourseIds } from './application/simulateApprovals'
@@ -11,7 +15,32 @@ import { CurriculumMap } from './presentation/curriculum-map/CurriculumMap'
 import { useAcademicPlan } from './presentation/hooks/useAcademicPlan'
 
 export default function App() {
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
+  const [user, setUser] = useState<User | null | undefined>(cloud ? undefined : null)
+  useEffect(() => {
+    const listener = cloud?.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null))
+    return () => listener?.data.subscription.unsubscribe()
+  }, [])
+  if (user === undefined) return <main className="loading-screen">Abriendo sesión…</main>
+  return user ? <AccountWorkspace key={user.id} user={user} /> : <LocalWorkspace />
+}
+
+function AccountWorkspace({ user }: { user: User }) {
+  const state = useAccountPlan(user.id)
+  return <Workspace state={state} email={user.email} saving={state.saving} />
+}
+
+function LocalWorkspace() {
+  const state = useAcademicPlan()
+  return <Workspace state={state} />
+}
+
+function Workspace({ state, email, saving }: { state: ReturnType<typeof useAcademicPlan>, email?: string, saving?: boolean }) {
+  const [selection, setSelection] = useState<string[]>([])
+  const [multiple, setMultiple] = useState(false)
+  const selectedCourseId = selection.at(-1) ?? null
+  function selectCourse(id: string, shift: boolean) {
+    setSelection(ids => multiple || shift ? (ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]) : [id])
+  }
   const [highlightAvailable, setHighlightAvailable] = useState(false)
   const [simulating, setSimulating] = useState(false)
   const [planning, setPlanning] = useState(false)
@@ -27,7 +56,7 @@ export default function App() {
     selectMention,
     undo,
     redo,
-  } = useAcademicPlan()
+  } = state
 
   const available = useMemo(() => plan ? availableCourseIds(courses, plan) : new Set<string>(), [plan])
 
@@ -51,7 +80,7 @@ export default function App() {
   }, [plan])
 
   if (loading || !plan) {
-    return <main className="loading-screen">Preparando tu malla…</main>
+    return <main className="loading-screen"><div>{storageError ?? 'Preparando tu malla…'} {email && <Account email={email} />}</div></main>
   }
 
   const selectedCourse = selectedCourseId ? coursesById.get(selectedCourseId) : undefined
@@ -76,6 +105,7 @@ export default function App() {
             </select>
           </label>
           <div className="history-actions">
+            <Account email={email} />
             <button onClick={() => setBackupOpen(true)}>Respaldo</button>
             <button onClick={undo} disabled={!canUndo}>Deshacer</button>
             <button onClick={redo} disabled={!canRedo}>Rehacer</button>
@@ -84,6 +114,7 @@ export default function App() {
       </header>
 
       {storageError && <div className="storage-alert">{storageError}</div>}
+      {saving && <div role="status">Guardando en tu cuenta…</div>}
       {backupOpen && <BackupDialog plan={plan} courses={coursesById} onImport={importPlan} onClose={() => setBackupOpen(false)} />}
 
       <section className="summary-bar" aria-label="Resumen del avance">
@@ -98,6 +129,10 @@ export default function App() {
           <p>{planning ? 'Organiza tus ramos y revisa qué debes aprobar antes.' : 'Selecciona un ramo para explorar sus requisitos.'}</p>
         </div>
         <div className="map-actions">
+        {!planning && <button className="availability-toggle" aria-pressed={multiple}
+          title="También puedes usar Shift y clic" onClick={() => { setMultiple(!multiple); if (multiple) setSelection(selectedCourseId ? [selectedCourseId] : []) }}>
+          Selección múltiple{selection.length > 1 ? ` (${selection.length})` : ''}
+        </button>}
         <button className="availability-toggle" onClick={() => setPlanning(!planning)}>
           {planning ? 'Volver a la malla' : 'Planificar'}
         </button>
@@ -119,15 +154,15 @@ export default function App() {
           plan={plan}
           available={available}
           highlightAvailable={highlightAvailable}
-          selectedCourseId={selectedCourseId}
-          onSelectCourse={setSelectedCourseId}
+          selection={selection}
+          onSelectCourse={selectCourse}
         />
         {selectedCourse && (
           <CourseDetails
             course={selectedCourse}
             courses={courses}
             plan={plan}
-            onClose={() => setSelectedCourseId(null)}
+            onClose={() => setSelection([])}
             onUpdate={updateProgress}
           />
         )}

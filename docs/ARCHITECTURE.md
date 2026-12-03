@@ -13,7 +13,9 @@ Las dependencias apuntan hacia el dominio. La presentación consume casos de uso
 
 ## Persistencia
 
-`ProgressRepository` es el puerto de almacenamiento. La primera implementación, `IndexedDbProgressRepository`, guarda un usuario local mediante Dexie. Una implementación futura podrá usar Supabase sin cambiar el dominio ni la interfaz.
+El modo local usa `IndexedDbProgressRepository` para guardar el avance en IndexedDB mediante Dexie. Al iniciar sesión, la aplicación abre otro espacio de trabajo con el plan de la cuenta. El adaptador `accountStore` valida los datos con el formato versionado del respaldo. Las políticas de PostgreSQL vinculan cada fila al identificador del usuario autenticado.
+
+La cuenta consulta las actualizaciones al abrir la app, al recuperar el foco o la conexión y cada diez segundos. Las ediciones de un dispositivo pasan por una cola. Cada escritura comprueba la revisión leída, y un conflicto recupera el avance remoto y avisa para que el estudiante revise y repita su cambio. Al recibir cambios de otro dispositivo se reinicia el historial local de deshacer.
 
 ## Reglas iniciales
 
