@@ -99,12 +99,12 @@ export default function App() {
         </div>
         <div className="map-actions">
         <button className="availability-toggle" onClick={() => setPlanning(!planning)}>
-          {planning ? 'Volver a la malla' : 'Planificar por semestre'}
+          {planning ? 'Volver a la malla' : 'Planificar'}
         </button>
-        <button className="availability-toggle" onClick={() => setSimulating(true)}>Simular aprobaciones</button>
+        <button className="availability-toggle" onClick={() => setSimulating(true)}>Simular</button>
         {!planning && <button className="availability-toggle" aria-pressed={highlightAvailable}
           onClick={() => setHighlightAvailable(!highlightAvailable)}>
-          Ver ramos disponibles <strong>{available.size}</strong>
+          Disponibles <strong>{available.size}</strong>
         </button>}
         </div>
       </div>
