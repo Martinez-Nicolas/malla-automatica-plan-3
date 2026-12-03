@@ -73,6 +73,7 @@ export function useAcademicPlan() {
     storageError,
     updateProgress,
     selectMention,
+    importPlan: (plan: AcademicPlan) => commit(() => plan),
     undo,
     redo,
   }

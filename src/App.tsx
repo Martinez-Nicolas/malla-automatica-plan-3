@@ -3,6 +3,7 @@ import type { Mention } from './domain/entities/Course'
 import { getProgressStatus } from './domain/rules/eligibility'
 import { availableCourseIds } from './application/simulateApprovals'
 import { ApprovalSimulator } from './presentation/components/ApprovalSimulator'
+import { BackupDialog } from './presentation/components/BackupDialog'
 import { SemesterPlanner } from './presentation/components/SemesterPlanner'
 import { courses, coursesById } from './infrastructure/curriculum/courses'
 import { CourseDetails } from './presentation/components/CourseDetails'
@@ -14,6 +15,7 @@ export default function App() {
   const [highlightAvailable, setHighlightAvailable] = useState(false)
   const [simulating, setSimulating] = useState(false)
   const [planning, setPlanning] = useState(false)
+  const [backupOpen, setBackupOpen] = useState(false)
   const {
     plan,
     loading,
@@ -21,6 +23,7 @@ export default function App() {
     canRedo,
     storageError,
     updateProgress,
+    importPlan,
     selectMention,
     undo,
     redo,
@@ -73,6 +76,7 @@ export default function App() {
             </select>
           </label>
           <div className="history-actions">
+            <button onClick={() => setBackupOpen(true)}>Respaldo</button>
             <button onClick={undo} disabled={!canUndo}>Deshacer</button>
             <button onClick={redo} disabled={!canRedo}>Rehacer</button>
           </div>
@@ -80,6 +84,7 @@ export default function App() {
       </header>
 
       {storageError && <div className="storage-alert">{storageError}</div>}
+      {backupOpen && <BackupDialog plan={plan} courses={coursesById} onImport={importPlan} onClose={() => setBackupOpen(false)} />}
 
       <section className="summary-bar" aria-label="Resumen del avance">
         <div className="status-approved"><strong>{stats.approved}</strong><span>Aprobados</span></div>
